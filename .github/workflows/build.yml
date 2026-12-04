@@ -12,8 +12,8 @@ jobs:
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
           
-          # Компилируем напрямую, без CMake
-          arm-vita-eabi-gcc -Wall -O3 -o tetris.elf main.c -lvita2d -lSceCtrl_stub -lSceKernel_stub -lSceRtc_stub -lSceDisplay_stub -lSceSysmodule_stub -lSceGxm_stub -lSceCommonDialog_stub
+          # Компилируем исходник напрямую (убрали _stub)
+          arm-vita-eabi-gcc -Wall -O3 -o tetris.elf main.c -lvita2d -lSceCtrl -lSceKernel -lSceRtc -lSceDisplay -lSceSysmodule -lSceGxm -lSceCommonDialog
           
           # Создаем файл конфигурации
           cat <<EOF > param.sfo
