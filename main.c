@@ -58,7 +58,6 @@ void lockPiece() {
 
 int main() {
     vita2d_init();
-    vita2d_pgf *font = vita2d_load_default_pgf();
     srand(time(NULL)); spawn();
     SceCtrlData pad;
     uint64_t last_drop = sceKernelGetProcessTimeWide();
@@ -107,9 +106,7 @@ int main() {
                 if (cy >= 0) vita2d_draw_rectangle(40 + cx*CELL_SIZE, 40 + cy*CELL_SIZE, CELL_SIZE-1, CELL_SIZE-1, RGBA8(0, 255, 255, 255));
             }
         }
-        vita2d_pgf_draw_text(font, 350, 100, RGBA8(255,255,255,255), 1.0f, "TETRIS");
-        vita2d_pgf_draw_textf(font, 350, 150, RGBA8(255,255,255,255), 1.0f, "SCORE: %d", score);
-        if (gameOver) vita2d_pgf_draw_text(font, 350, 200, RGBA8(255,0,0,255), 1.0f, "GAME OVER");
+        if (gameOver) vita2d_draw_rectangle(350, 200, 150, 50, RGBA8(255,0,0,255));
         vita2d_end_drawing();
         vita2d_swap_buffers();
         sceKernelDelayThread(16000);
