@@ -11,11 +11,10 @@ jobs:
         run: |
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
+          export LIBDIR=$VITASDK/arm-vita-eabi/lib
           
-          # Указываем пути вручную, чтобы линковщик точно нашел файлы
-          arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -L$VITASDK/arm-vita-eabi/lib -o tetris.elf main.c -lvita2d -lSceCtrl_stub -lSceKernel_stub -lSceRtc_stub -lSceDisplay_stub -lSceSysmodule_stub -lSceGxm_stub -lSceCommonDialog_stub -lSceAppMgr_stub -lSceIofilemgr_stub -lScePower_stub -lSceMotion_stub -lSceTouch_stub -lSceAudio_stub -lSceHid_stub -lSceSysmem_stub
+          arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -L$LIBDIR -o tetris.elf main.c -lvita2d -lSceCtrl -lSceKernel -lSceRtc -lSceDisplay -lSceSysmodule -lSceGxm -lSceCommonDialog
           
-          # Создаем файл конфигурации
           cat <<EOF > param.sfo
           VITA_TITLE=Tetris
           VITA_TITLEID=VITATETRIS
@@ -24,7 +23,6 @@ jobs:
           VITA_APP_VER=01.00
           EOF
           
-          # Упаковываем в vpk
           vita-make-fself tetris.elf eboot.bin
           vita-make-vpk -s param.sfo -b eboot.bin -a tetris.elf tetris.vpk
           
