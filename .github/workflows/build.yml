@@ -12,11 +12,9 @@ jobs:
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
           
-          # Ищем все библиотеки и компилируем
           LIBS=$(find $VITASDK -name "libSce*.a" | tr '\n' ' ')
           arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -o tetris.elf main.c -L$VITASDK/arm-vita-eabi/lib -lvita2d $LIBS -Wl,--unresolved-symbols=ignore-all
           
-          # Создаем файл конфигурации
           cat <<EOF > param.sfo
           VITA_TITLE=Tetris
           VITA_TITLEID=VITATETRIS
@@ -25,9 +23,18 @@ jobs:
           VITA_APP_VER=01.00
           EOF
           
-          # Упаковка через ПОЛНЫЕ пути к утилитам
           /usr/local/vitasdk/bin/vita-make-fself tetris.elf eboot.bin
-          /usr/local/vitasdk/bin/vita-make-vpk -s param.sfo -b eboot.bin -a tetris.elf tetris.vpk
+          
+          # Ищем упаковщик vpk (он может называться vita-pack-vpk или лежать в другой папке)
+          VPK_TOOL=$(find $VITASDK -name "*vpk*" -type f | head -n 1)
+          
+          # Если нашли, используем его
+          if [ -z "$VPK_TOOL" ]; then
+            echo "Упаковщик не найден! Пробуем стандартный синтаксис..."
+            $VITASDK/bin/vita-pack-vpk -s param.sfo -b eboot.bin tetris.vpk
+          else
+            $VPK_TOOL -s param.sfo -b eboot.bin tetris.vpk
+          fi
           
       - uses: actions/upload-artifact@v4
         with:
