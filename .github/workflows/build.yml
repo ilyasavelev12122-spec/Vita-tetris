@@ -11,9 +11,8 @@ jobs:
         run: |
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
-          export LIBDIR=$VITASDK/arm-vita-eabi/lib
           
-          arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -L$LIBDIR -o tetris.elf main.c -lvita2d -lSceCtrl -lSceKernel -lSceRtc -lSceDisplay -lSceSysmodule -lSceGxm -lSceCommonDialog
+          arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -L$VITASDK/arm-vita-eabi/lib -L$VITASDK/vita/lib -o tetris.elf main.c -lvita2d -lSceCtrl_stub -lSceKernel_stub -lSceRtc_stub -lSceDisplay_stub -lSceSysmodule_stub -lSceGxm_stub -lSceCommonDialog_stub
           
           cat <<EOF > param.sfo
           VITA_TITLE=Tetris
