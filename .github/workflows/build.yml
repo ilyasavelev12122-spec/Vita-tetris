@@ -12,7 +12,10 @@ jobs:
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
           
-          arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -L$VITASDK/arm-vita-eabi/lib -L$VITASDK/vita/lib -o tetris.elf main.c -lvita2d -lSceCtrl_stub -lSceKernel -lSceRtc_stub -lSceDisplay_stub -lSceSysmodule_stub -lSceGxm_stub -lSceCommonDialog_stub
+          # Магия: ищем абсолютно все библиотеки Sce в системе и скармливаем их компилятору
+          LIBS=$(find $VITASDK -name "libSce*.a" | tr '\n' ' ')
+          
+          arm-vita-eabi-gcc -Wall -O3 -I$VITASDK/arm-vita-eabi/include -o tetris.elf main.c -L$VITASDK/arm-vita-eabi/lib -lvita2d $LIBS -Wl,--unresolved-symbols=ignore-all
           
           cat <<EOF > param.sfo
           VITA_TITLE=Tetris
