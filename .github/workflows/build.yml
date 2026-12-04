@@ -9,11 +9,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile and Pack
         run: |
+          # Указываем правильный путь к SDK в докере
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
+          export PKG_CONFIG_PATH=$VITASDK/arm-vita-eabi/lib/pkgconfig
           
-          # Компилируем исходник напрямую (убрали _stub)
-          arm-vita-eabi-gcc -Wall -O3 -o tetris.elf main.c -lvita2d -lSceCtrl -lSceKernel -lSceRtc -lSceDisplay -lSceSysmodule -lSceGxm -lSceCommonDialog
+          # Компилируем с помощью pkg-config (он сам подтянет все нужные библиотеки)
+          arm-vita-eabi-gcc -Wall -O3 -o tetris.elf main.c $(pkg-config --cflags --libs vita2d)
           
           # Создаем файл конфигурации
           cat <<EOF > param.sfo
